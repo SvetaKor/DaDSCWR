@@ -12,6 +12,10 @@ from app.adapters.repositories.mappers import (
 
 
 class SqlAlchemyCredentialRepository(CredentialRepository):
+    """
+    Реализация CredentialRepository 
+    """
+    
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 

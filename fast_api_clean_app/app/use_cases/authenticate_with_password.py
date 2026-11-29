@@ -26,6 +26,15 @@ _DUMMY_HASH = "$2b$12$v.tN.4KUA.7YBNdpGw3hSeIHlCDWjzKPc32zfdR3zfv7zJGjpwhaa"
 
 
 class AuthenticateWithPasswordUseCase:
+    """
+    Аутентификация по email и паролю.
+
+    Реализует constant-time защиту от перечисления аккаунтов:
+    время ответа не зависит от того, существует ли email. 
+    При неверной паре возвращает унифицированный InvalidCredentialsError - 
+    клиент не может определить, что именно неверно
+    """
+
     def __init__(self, uow: UnitOfWork, hasher: PasswordHasher) -> None:
         self.uow = uow
         self.hasher = hasher

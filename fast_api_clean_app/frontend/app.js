@@ -154,10 +154,56 @@ async function loadPlatforms() {
     }
     el.innerHTML = links.map(l => `
         <div class="platform-row">
-            <span class="platform-name">${escapeHtml(l.platform)}</span>
-            <span class="platform-id">${escapeHtml(l.platform_user_id)}</span>
+            <div class="platform-info">
+                <span class="platform-name">${escapeHtml(l.platform)}</span>
+                <span class="platform-id">${escapeHtml(l.platform_user_id)}</span>
+            </div>
+            <button class="ghost small" onclick="unlinkPlatform('${escapeHtml(l.platform)}')">
+                Отвязать
+            </button>
         </div>
     `).join("");
+}
+
+async function unlinkPlatform(platform) {
+    if (!confirm(`Отвязать ${platform}?`)) return;
+
+    const res = await api(`/auth/me/platforms/${platform}`, { method: "DELETE" });
+
+    if (res.ok) {
+        await loadPlatforms();
+    } else if (res.status === 409) {
+        alert("Нельзя отвязать последний способ входа.\n" +
+              "Сначала добавьте email/пароль или привяжите другую платформу.");
+    } else if (res.status === 404) {
+        alert("Эта платформа не привязана.");
+        await loadPlatforms();
+    } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "Не удалось отвязать платформу");
+    }
+}
+
+async function deleteAccount() {
+    const typed = prompt(
+        "Это действие необратимо. Все данные будут удалены, все сессии — закрыты.\n\n" +
+        "Для подтверждения введите DELETE:"
+    );
+    if (typed !== "DELETE") {
+        if (typed !== null) alert("Отменено");
+        return;
+    }
+
+    const res = await api("/auth/me", { method: "DELETE" });
+
+    if (res.ok || res.status === 204) {
+        clearTokens();
+        alert("Аккаунт удалён");
+        showAuth();
+    } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "Не удалось удалить аккаунт");
+    }
 }
 
 async function loadGameState() {

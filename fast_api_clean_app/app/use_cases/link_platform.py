@@ -10,6 +10,14 @@ from app.domain.value_objects.platform_type import PlatformType
 
 
 class LinkPlatformUseCase:
+    """
+    Привязка платформенного аккаунта к существующему игроку.
+
+    Используется, когда авторизованный игрок нажимает «привязать Steam» в личном кабинете. 
+    Проверяет, что этот platform_user_id не привязан к другому игроку, 
+    и что у текущего игрока платформа ещё не привязана
+    """
+
     def __init__(self, uow: UnitOfWork) -> None:
         self.uow = uow
 

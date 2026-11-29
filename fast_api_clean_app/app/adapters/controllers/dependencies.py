@@ -4,10 +4,10 @@ from fastapi_steam import SteamAuth
 from app.adapters.repositories.sqlalchemy_uow import SqlAlchemyUnitOfWork
 from app.adapters.services.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.database import async_session_factory
-from app.config import Settings
 from app.use_cases.register_user import RegisterUserUseCase
 from app.use_cases.link_platform import LinkPlatformUseCase
 from app.use_cases.unlink_platform import UnlinkPlatformUseCase
+from app.use_cases.delete_account import DeleteAccountUseCase
 from app.use_cases.authenticate_with_password import AuthenticateWithPasswordUseCase
 from app.use_cases.login_with_steam import LoginWithSteamUseCase
 from app.use_cases.game_state import (
@@ -61,6 +61,10 @@ def get_link_platform_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
 
 def get_unlink_platform_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
     return UnlinkPlatformUseCase(uow)
+
+
+def get_delete_account_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
+    return DeleteAccountUseCase(uow)
 
 
 def get_game_state_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):

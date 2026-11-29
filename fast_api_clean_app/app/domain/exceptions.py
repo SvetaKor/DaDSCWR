@@ -44,7 +44,10 @@ class PlayerNotFoundError(PlayerError):
 
 
 class PlayerInactiveError(PlayerError):
-    """Игрок заблокирован/удалён - аутентификация запрещена"""
+    """Игрок заблокирован/удалён - аутентификация запрещена."""
+    def __init__(self, player_id) -> None:
+        self.player_id = player_id
+        super().__init__(f"Player '{player_id}' is not active")
 
 # ---------- PlatformLink ----------
 
@@ -70,10 +73,11 @@ class PlatformNotLinkedError(PlatformLinkError):
 
 
 class CannotUnlinkLastAuthMethodError(PlatformLinkError):
-    """
-    Попытка отвязать последний способ входа при отсутствии пароля.
-    Иначе игрок потеряет доступ к аккаунту
-    """
+    """Попытка отвязать последний способ входа при отсутствии пароля"""
+    def __init__(self) -> None:
+        super().__init__(
+            "Cannot unlink the last authentication method without a password"
+        )
 
 
 class PlatformAlreadyLinkedToAnotherPlayerError(PlatformLinkError):
@@ -95,16 +99,12 @@ class CredentialError(DomainError):
     pass
 
 
-class InvalidPasswordError(CredentialError):
-    """Неверный пароль при аутентификации"""
-
-
 class WeakPasswordError(CredentialError):
     """Пароль не соответствует политике сложности"""
 
 
 class EmailAlreadyTakenError(DomainError):
-    """Email уже используется другим игроком."""
+    """Email уже используется другим игроком"""
     def __init__(self, email: str) -> None:
         self.email = email
         super().__init__(f"Email '{email}' is already registered")

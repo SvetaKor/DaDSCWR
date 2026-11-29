@@ -43,7 +43,6 @@ class PlayerModel(Base):
 class PlatformLinkModel(Base):
     __tablename__ = "platform_links"
     __table_args__ = (
-        # Главный инвариант: пара (platform, platform_user_id) уникальна
         UniqueConstraint("platform", "platform_user_id", name="uq_platform_user"),
         Index("ix_platform_links_player", "player_id"),
     )

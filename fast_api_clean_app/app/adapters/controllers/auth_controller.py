@@ -11,6 +11,7 @@ from app.adapters.controllers.dependencies import (
     get_login_with_steam_use_case,
     get_link_platform_use_case,
     get_unlink_platform_use_case,
+    get_delete_account_use_case,
     get_game_state_use_case,
     get_update_game_state_use_case,
     get_increment_counter_use_case,
@@ -21,13 +22,14 @@ from app.adapters.controllers.dependencies import (
 from app.adapters.repositories.sqlalchemy_uow import SqlAlchemyUnitOfWork
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi import Request
+from fastapi import Request, Response
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi_steam import SteamAuth, SteamUser
 
 from app.use_cases.register_user import RegisterUserUseCase, RegisterUserCommand
 from app.use_cases.link_platform import LinkPlatformUseCase
 from app.use_cases.unlink_platform import UnlinkPlatformUseCase
+from app.use_cases.delete_account import DeleteAccountUseCase
 from app.use_cases.authenticate_with_password import (
     AuthenticateWithPasswordUseCase, AuthenticateWithPasswordCommand,
 )
@@ -284,3 +286,13 @@ async def increment_counter(
 ):
     result = await use_case.execute(player.id, key, 1)
     return {"data": result.data}
+
+# --- Удаление аккаунта ---
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_account(
+    player: Player = Depends(get_current_player),
+    use_case: DeleteAccountUseCase = Depends(get_delete_account_use_case),
+):
+    await use_case.execute(player.id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

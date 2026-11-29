@@ -155,3 +155,26 @@ button.ghost:hover { background: #f9fafb; }
     color: #2563eb;
     font-variant-numeric: tabular-nums;
 }
+
+.platform-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+button.ghost.small {
+    width: auto;
+    padding: 4px 12px;
+    font-size: 13px;
+}
+
+button.danger {
+    background: #dc2626;
+}
+button.danger:hover { background: #b91c1c; }
+
+.danger-zone {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+}
+.danger-zone h2 { color: #991b1b; }

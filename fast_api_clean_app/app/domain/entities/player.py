@@ -40,7 +40,7 @@ class Player:
 
     def ensure_can_authenticate(self) -> None:
         if self.status != PlayerStatus.ACTIVE:
-            raise PlayerInactiveError(f"Player {self.id} is not active")
+            raise PlayerInactiveError(self.id)
 
     def link_platform(
         self,
@@ -70,9 +70,7 @@ class Player:
         # Бизнес-правило: нельзя остаться без способа входа
         other_links = [l for l in self.platform_links if l.platform != platform]
         if not other_links and not self.email:
-            raise CannotUnlinkLastAuthMethodError(
-                "Cannot unlink the last authentication method without a password"
-            )
+            raise CannotUnlinkLastAuthMethodError()
 
         self.platform_links.remove(link)
         self.updated_at = datetime.now(timezone.utc)

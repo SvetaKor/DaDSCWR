@@ -19,6 +19,14 @@ class LoginWithSteamResult:
 
 
 class LoginWithSteamUseCase:
+    """
+    Аутентификация через Steam OpenID.
+
+    Если steam_id уже привязан - возвращает существующего игрока (повторный вход). 
+    Если нет - создаёт нового игрока без email и пароля (первый вход) 
+    и сразу привязывает Steam. В обоих случаях выпускает пару токенов
+    """
+
     def __init__(self, uow: UnitOfWork) -> None:
         self.uow = uow
 

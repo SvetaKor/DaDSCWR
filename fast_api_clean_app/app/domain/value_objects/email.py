@@ -3,8 +3,14 @@ from dataclasses import dataclass
 
 from app.domain.exceptions import InvalidEmailError
 
+
 @dataclass(frozen=True)
 class Email:
+    """
+    Неизменяемый value object, гарантирующий, что внутри - валидный email-адрес.
+
+    Бросает InvalidEmailError при конструировании с невалидным значением
+    """
     value: str
 
     def __post_init__(self):

@@ -7,6 +7,13 @@ from app.domain.value_objects.platform_type import PlatformType
 
 
 class UnlinkPlatformUseCase:
+    """
+    Отвязка платформенного аккаунта от игрока.
+
+    Делегирует бизнес-правило в домен: Player.unlink_platform не даст отвязать последний способ входа, 
+    если у игрока нет email (CannotUnlinkLastAuthMethodError), чтобы игрок не потерял доступ к аккаунту
+    """
+
     def __init__(self, uow: UnitOfWork) -> None:
         self.uow = uow
 

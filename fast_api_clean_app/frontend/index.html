@@ -51,20 +51,27 @@
         <button class="steam-btn" onclick="linkSteam()">Привязать Steam</button>
         <p class="hint">
             Прогресс ниже привязан к вашему аккаунту, а не к способу входа.
-            Войдите через Steam после привязки — увидите тот же счётчик.
         </p>
     </div>
 
     <div class="card clicker-card">
         <h2>Кликер</h2>
         <p class="hint">
-            Это универсальное поле состояния — сюда можно записать любые параметры игры (уровень, инвентарь, достижения). 
-            Кликер — лишь демонстрация.
+            Поле сохранённых игровых параметров.
         </p>
         <div class="clicker">
             <button id="click-btn" onclick="doClick()">Клик!</button>
             <div class="counter">Кликов: <span id="click-count">0</span></div>
         </div>
+    </div>
+
+    <div class="card danger-zone">
+        <h2>Опасная зона</h2>
+        <p class="hint">
+            Удаление аккаунта необратимо: профиль, прогресс и все привязки платформ будут стёрты. 
+            Восстановить данные невозможно.
+        </p>
+        <button class="danger" onclick="deleteAccount()">Удалить аккаунт</button>
     </div>
 </div>
 

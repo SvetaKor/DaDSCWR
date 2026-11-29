@@ -6,10 +6,10 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import settings
 from app.domain.entities.player import Player
-from app.domain.exceptions import PlayerNotFoundError
 from app.adapters.controllers.dependencies import get_uow
 from app.adapters.repositories.sqlalchemy_uow import SqlAlchemyUnitOfWork
 
+from app.domain.exceptions import PlayerInactiveError
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -45,4 +45,8 @@ async def get_current_player(
         player = await uow.players.get_by_id(player_id)
     if player is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Player not found")
+    try:
+        player.ensure_can_authenticate()
+    except PlayerInactiveError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account is not active")
     return player

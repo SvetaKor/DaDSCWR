@@ -27,6 +27,14 @@ class RegisterUserResult:
 
 
 class RegisterUserUseCase:
+    """
+    Регистрация нового игрока по email и паролю.
+
+    Создаёт агрегат Player и связанный Credential с типом PASSWORD.
+    Проверяет уникальность email, сложность пароля и обрабатывает
+    гонку параллельных регистраций через IntegrityError
+    """
+
     def __init__(
         self,
         uow: UnitOfWork,

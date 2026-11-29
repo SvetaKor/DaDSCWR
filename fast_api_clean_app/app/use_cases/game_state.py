@@ -12,6 +12,14 @@ class GameStateResult:
 
 
 class GetGameStateUseCase:
+    """
+    Возвращает произвольное состояние игры игрока.
+
+    game_state хранится как JSON и может содержать любые параметры. 
+    Сервер не интерпретирует содержимое, 
+    что позволяет подключать любые клиенты без изменения серверной модели
+    """
+
     def __init__(self, uow: UnitOfWork) -> None:
         self.uow = uow
 
@@ -24,6 +32,12 @@ class GetGameStateUseCase:
 
 
 class UpdateGameStateUseCase:
+    """
+    Полностью заменяет состояние игры.
+
+    Используется клиентом для сохранения прогресса
+    """
+
     def __init__(self, uow: UnitOfWork) -> None:
         self.uow = uow
 
@@ -41,7 +55,13 @@ class UpdateGameStateUseCase:
 
 
 class IncrementCounterUseCase:
-    """Удобный частный случай для кликера и подобных счётчиков."""
+    """
+    Атомарно увеличивает числовой счётчик в game_state.
+
+    Частный случай UpdateGameState для кликеров и подобных механик.
+    Сервер выполняет инкремент в одной транзакции с блокировкой строки
+    """
+
     def __init__(self, uow: UnitOfWork) -> None:
         self.uow = uow
 

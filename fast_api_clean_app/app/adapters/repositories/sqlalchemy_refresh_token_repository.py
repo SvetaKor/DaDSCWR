@@ -9,6 +9,10 @@ from app.adapters.repositories.models import RefreshTokenModel
 
 
 class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
+    """
+    Реализация RefreshTokenRepository 
+    """
+    
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 

@@ -1,17 +1,22 @@
 from enum import Enum
 from app.domain.exceptions import InvalidPlatformError
 
+
 class PlatformType(str, Enum):
+    """
+    Перечисление поддерживаемых игровых платформ
+    """
+
     STEAM = "steam"
-    EPIC = "epic"
-    YANDEX = "yandex"
-    XBOX = "xbox"
-    PSN = "psn"
-    NINTENDO = "nintendo"
+    
 
     @classmethod
     def from_string(cls, value: str) -> "PlatformType":
-        """Безопасный парсинг"""
+        """
+        Безопасный парсинг.
+
+        Бросает InvalidPlatformError, если платформа не поддерживается
+        """
         try:
             return cls(value.lower())
         except ValueError:
