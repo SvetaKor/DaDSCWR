@@ -134,6 +134,7 @@ async function loadProfile() {
     const res = await api("/auth/me");
     if (!res.ok) return;
     const p = await res.json();
+
     const el = document.getElementById("profile-info");
     el.innerHTML = `
         <span class="label">Имя:</span><span class="value">${escapeHtml(p.display_name)}</span>
@@ -141,6 +142,40 @@ async function loadProfile() {
         <span class="label">ID:</span><span class="value">${p.id}</span>
         <span class="label">Статус:</span><span class="value">${p.status}</span>
     `;
+
+    const card = document.getElementById("password-setup-card");
+    if (p.has_password) card.classList.add("hidden");
+    else card.classList.remove("hidden");
+}
+
+async function doSetPassword() {
+    const email = document.getElementById("set-email").value.trim();
+    const password = document.getElementById("set-password").value;
+    const password2 = document.getElementById("set-password2").value;
+
+    if (password !== password2) {
+        alert("Пароли не совпадают");
+        return;
+    }
+
+    const res = await api("/auth/me/password", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+    });
+
+    if (res.ok) {
+        alert("Email и пароль добавлены. Теперь вы можете входить по email.");
+        await loadProfile();
+    } else {
+        const err = await res.json().catch(() => ({}));
+        if (res.status === 409) {
+            alert(err.detail || "Email занят или пароль уже установлен");
+        } else if (res.status === 422) {
+            alert(err.detail || "Пароль не соответствует требованиям");
+        } else {
+            alert(err.detail || "Не удалось установить пароль");
+        }
+    }
 }
 
 async function loadPlatforms() {

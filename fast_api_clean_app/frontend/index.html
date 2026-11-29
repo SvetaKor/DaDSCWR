@@ -54,6 +54,19 @@
         </p>
     </div>
 
+    <div id="password-setup-card" class="card hidden">
+        <h2>Добавить email и пароль</h2>
+        <p class="hint">
+            Вы вошли через сторонний сервис. Добавьте email и пароль, чтобы иметь второй способ входа - 
+            на случай потери доступа к стороннему сервису.
+        </p>
+        <input id="set-email" type="email" placeholder="Email">
+        <input id="set-password" type="password"
+            placeholder="Пароль (мин. 8 символов, буквы и цифры)">
+        <input id="set-password2" type="password" placeholder="Повторите пароль">
+        <button onclick="doSetPassword()">Установить пароль</button>
+    </div>
+
     <div class="card clicker-card">
         <h2>Кликер</h2>
         <p class="hint">

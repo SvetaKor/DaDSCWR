@@ -19,3 +19,8 @@ class RefreshRequest(BaseModel):
 
 class GameStateRequest(BaseModel):
     data: dict[str, Any] = Field(..., description="Произвольный JSON - состояние игры")
+
+
+class SetPasswordRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)

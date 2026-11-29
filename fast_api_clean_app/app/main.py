@@ -21,6 +21,7 @@ from app.domain.exceptions import (
     WeakPasswordError,
     InvalidEmailError,
     InvalidPasswordHashError,
+    PasswordAlreadySetError,
 )
 from app.infrastructure.database import init_db
 
@@ -57,6 +58,7 @@ _STATUS_BY_ERROR = {
     InvalidPasswordHashError: 422,
     InvalidCredentialsError: 401,
     PlayerInactiveError: 403,
+    PasswordAlreadySetError: 409,
 }
 
 

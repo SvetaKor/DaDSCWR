@@ -12,6 +12,7 @@ from app.adapters.controllers.dependencies import (
     get_link_platform_use_case,
     get_unlink_platform_use_case,
     get_delete_account_use_case,
+    get_set_password_use_case,
     get_game_state_use_case,
     get_update_game_state_use_case,
     get_increment_counter_use_case,
@@ -26,10 +27,13 @@ from fastapi import Request, Response
 from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi_steam import SteamAuth, SteamUser
 
+from app.domain.entities.credential import CredentialType
+
 from app.use_cases.register_user import RegisterUserUseCase, RegisterUserCommand
 from app.use_cases.link_platform import LinkPlatformUseCase
 from app.use_cases.unlink_platform import UnlinkPlatformUseCase
 from app.use_cases.delete_account import DeleteAccountUseCase
+from app.use_cases.set_password import SetPasswordCommand, SetPasswordUseCase
 from app.use_cases.authenticate_with_password import (
     AuthenticateWithPasswordUseCase, AuthenticateWithPasswordCommand,
 )
@@ -37,6 +41,8 @@ from app.use_cases.game_state import (
     GetGameStateUseCase, UpdateGameStateUseCase, IncrementCounterUseCase,
 )
 from app.adapters.controllers.schemas import GameStateRequest
+
+from app.adapters.controllers.schemas import SetPasswordRequest
 
 from app.adapters.controllers.auth_dependencies import get_current_player
 from app.use_cases.login_with_steam import LoginWithSteamCommand, LoginWithSteamUseCase
@@ -102,14 +108,37 @@ async def login(
 # --- About player ---
 
 @router.get("/me")
-async def me(player: Player = Depends(get_current_player)):
+async def me(
+    player: Player = Depends(get_current_player),
+    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+):
+    async with uow:
+        cred = await uow.credentials.get_by_player_and_type(
+            player.id, CredentialType.PASSWORD,
+        )
     return {
         "id": str(player.id),
         "email": player.email,
         "display_name": player.display_name,
         "status": player.status.value,
+        "has_password": cred is not None,
         "created_at": player.created_at.isoformat(),
     }
+
+@router.post("/me/password", status_code=status.HTTP_200_OK)
+async def set_password(
+    body: SetPasswordRequest,
+    player: Player = Depends(get_current_player),
+    use_case: SetPasswordUseCase = Depends(get_set_password_use_case),
+):
+    await use_case.execute(
+        SetPasswordCommand(
+            player_id=player.id,
+            email=body.email,
+            password=body.password,
+        )
+    )
+    return {"status": "password_set"}
 
 @router.get("/me/platforms")
 async def my_platforms(player: Player = Depends(get_current_player)):

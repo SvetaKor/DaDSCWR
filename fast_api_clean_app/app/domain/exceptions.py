@@ -118,3 +118,9 @@ class InvalidCredentialsError(DomainError):
     """
     def __init__(self) -> None:
         super().__init__("Invalid email or password")
+
+
+class PasswordAlreadySetError(CredentialError):
+    """Добавление второго пароля не поддерживается"""
+    def __init__(self) -> None:
+        super().__init__("Account already has a password set")
