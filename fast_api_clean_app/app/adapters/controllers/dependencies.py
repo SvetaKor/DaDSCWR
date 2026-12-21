@@ -15,6 +15,7 @@ from app.use_cases.game_state import (
     GetGameStateUseCase, UpdateGameStateUseCase, IncrementCounterUseCase,
 )
 from app.use_cases.refresh_tokens import RefreshTokensUseCase
+from app.use_cases.logout import LogoutUseCase
 
 from app.config import settings
 
@@ -86,3 +87,7 @@ def get_increment_counter_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow))
 
 def get_refresh_tokens_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
     return RefreshTokensUseCase(uow)
+
+
+def get_logout_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
+    return LogoutUseCase(uow)

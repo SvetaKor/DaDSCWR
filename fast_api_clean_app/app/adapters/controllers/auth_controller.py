@@ -15,6 +15,7 @@ from app.adapters.controllers.dependencies import (
     get_update_game_state_use_case,
     get_increment_counter_use_case,
     get_refresh_tokens_use_case,
+    get_logout_use_case,
     get_steam_auth_login,
     get_steam_auth_link,
     get_uow,
@@ -43,6 +44,7 @@ from app.use_cases.game_state import (
 from app.use_cases.refresh_tokens import (
     RefreshTokensCommand, RefreshTokensUseCase,
 )
+from app.use_cases.logout import LogoutCommand, LogoutUseCase
 
 from app.adapters.controllers.schemas import GameStateRequest
 
@@ -63,6 +65,7 @@ from app.config import settings
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
 
 # --- Password ---
 
@@ -108,6 +111,7 @@ async def login(
         "token_type": result.tokens.token_type,
         "expires_in": result.tokens.expires_in,
     }
+
 
 # --- About player ---
 
@@ -163,6 +167,7 @@ async def unlink(
 
 
 from fastapi_steam import SteamAuth, SteamUser
+
 
 # --- Steam логин ---
 
@@ -237,6 +242,7 @@ async def steam_link_callback(
 
     return RedirectResponse(f"{settings.frontend_url}/#steam_linked=true")
 
+
 # --- Refresh tokens ---
 
 @router.post("/refresh")
@@ -255,12 +261,11 @@ async def refresh_tokens(
 @router.post("/logout")
 async def logout(
     body: RefreshRequest,
-    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+    use_case: LogoutUseCase = Depends(get_logout_use_case),
 ):
-    async with uow:
-        await uow.token_service.revoke_refresh(body.refresh_token)
-        await uow.commit()
+    await use_case.execute(LogoutCommand(body.refresh_token))
     return {"status": "logged out"}
+
 
 # --- Универсальное состояние игры ---
 
@@ -272,15 +277,20 @@ async def get_game_state(
     result = await use_case.execute(player.id)
     return {"data": result.data}
 
+MAX_GAME_STATE_BYTES = 65_536
 
 @router.put("/me/game-state")
 async def update_game_state(
+    request: Request,
     body: GameStateRequest,
     player: Player = Depends(get_current_player),
     use_case: UpdateGameStateUseCase = Depends(get_update_game_state_use_case),
 ):
-    if len(str(body.data)) > 65_536:
-        raise HTTPException(413, "Game state too large (max 64 KB)")
+    raw = await request.body()
+    if len(raw) > MAX_GAME_STATE_BYTES:
+        raise HTTPException(
+            413, f"Game state too large (max {MAX_GAME_STATE_BYTES} bytes)"
+        )
     result = await use_case.execute(player.id, body.data)
     return {"data": result.data}
 
@@ -293,6 +303,7 @@ async def increment_counter(
 ):
     result = await use_case.execute(player.id, key, 1)
     return {"data": result.data}
+
 
 # --- Удаление аккаунта ---
 

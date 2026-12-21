@@ -1,6 +1,8 @@
 from typing import Protocol, runtime_checkable
 from uuid import UUID
 
+from typing import Any
+
 from app.domain.entities.player import Player
 from app.domain.value_objects.platform_type import PlatformType
 
@@ -13,13 +15,13 @@ class PlayerRepository(Protocol):
     Определяет операции доступа к агрегату Player, необходимые сценариям (Use Cases)
     """
 
-    def get_by_id(self, player_id: UUID) -> Player | None:
+    async def get_by_id(self, player_id: UUID) -> Player | None:
         """
         Возвращает игрока по внутреннему ID или None, если не найден
         """
         ...
 
-    def get_by_platform(
+    async def get_by_platform(
         self, platform: PlatformType, platform_user_id: str
     ) -> Player | None:
         """
@@ -31,7 +33,7 @@ class PlayerRepository(Protocol):
         """
         ...
 
-    def exists_by_platform(
+    async def exists_by_platform(
         self, platform: PlatformType, platform_user_id: str
     ) -> bool:
         """
@@ -39,7 +41,7 @@ class PlayerRepository(Protocol):
         """
         ...
 
-    def get_by_email(self, email: str) -> Player | None:
+    async def get_by_email(self, email: str) -> Player | None:
         """
         Находит игрока по email.
 
@@ -47,14 +49,23 @@ class PlayerRepository(Protocol):
         """
         ...
 
-    def save(self, player: Player) -> None:
+    async def save(self, player: Player) -> None:
         """
         Сохраняет агрегат Player: создаёт, если его нет, или обновляет
         """
         ...
 
-    def delete(self, player_id: UUID) -> None:
+    async def delete(self, player_id: UUID) -> None:
         """
         Каскадно удаляет игрока и все связанные данные
+        """
+        ...
+
+    async def increment_counter(
+        self, player_id: UUID, key: str, delta: int
+    ) -> dict[str, Any] | None:
+        """
+        Атомарно увеличивает числовой счётчик key в game_state на delta.
+        Возвращает обновлённое game_state или None, если игрок не найден
         """
         ...

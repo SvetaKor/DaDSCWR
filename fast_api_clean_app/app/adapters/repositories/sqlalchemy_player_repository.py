@@ -1,8 +1,14 @@
 from uuid import UUID
 
+from typing import Any
+
 from sqlalchemy import select, exists
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from sqlalchemy import (
+    BigInteger, Text, cast, func, literal, update,
+)
+from sqlalchemy.dialects.postgresql import ARRAY
 
 from app.domain.entities.player import Player
 from app.domain.repositories.player_repository import PlayerRepository
@@ -85,3 +91,31 @@ class SqlAlchemyPlayerRepository(PlayerRepository):
         if model is not None:
             await self._session.delete(model)
             await self._session.flush()
+
+    async def increment_counter(
+        self, player_id: UUID, key: str, delta: int
+    ) -> dict[str, Any] | None:
+        """
+        Атомарный инкремент счётчика в game_state средствами PostgreSQL
+        """
+        current = func.coalesce(
+            cast(PlayerModel.game_state.op("->>")(key), BigInteger), 0
+        )
+        new_state = func.jsonb_set(
+            PlayerModel.game_state,
+            literal([key], type_=ARRAY(Text)),
+            func.to_jsonb(current + delta),
+            True,
+        )
+
+        stmt = (
+            update(PlayerModel)
+            .where(PlayerModel.id == player_id)
+            .values(game_state=new_state)
+            .returning(PlayerModel.game_state)
+        )
+        result = await self._session.execute(stmt)
+        row = result.first()
+        if row is None:
+            return None
+        return dict(row[0]) if row[0] is not None else None

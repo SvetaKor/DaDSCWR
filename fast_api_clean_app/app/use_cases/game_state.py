@@ -59,7 +59,7 @@ class IncrementCounterUseCase:
     Атомарно увеличивает числовой счётчик в game_state.
 
     Частный случай UpdateGameState для кликеров и подобных механик.
-    Сервер выполняет инкремент в одной транзакции с блокировкой строки
+    Инкремент выполняется одной операцией UPDATE в БД
     """
 
     def __init__(self, uow: UnitOfWork) -> None:
@@ -69,10 +69,10 @@ class IncrementCounterUseCase:
         self, player_id: UUID, key: str, delta: int = 1
     ) -> GameStateResult:
         async with self.uow:
-            player = await self.uow.players.get_by_id(player_id)
-            if player is None:
+            state = await self.uow.players.increment_counter(
+                player_id, key, delta,
+            )
+            if state is None:
                 raise PlayerNotFoundError(player_id)
-            player.increment_counter(key, delta)
-            await self.uow.players.save(player)
             await self.uow.commit()
-            return GameStateResult(data=dict(player.game_state))
+            return GameStateResult(data=state)
