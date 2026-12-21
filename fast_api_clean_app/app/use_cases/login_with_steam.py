@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from sqlalchemy.exc import IntegrityError
+
 from app.domain.entities.player import Player
 from app.domain.repositories.unit_of_work import UnitOfWork
 from app.domain.services.token_service import TokenPair
@@ -41,10 +43,18 @@ class LoginWithSteamUseCase:
                 display_name = command.display_name or f"Player_{command.steam_id[:8]}"
                 player = Player.create(display_name=display_name, email=None)
                 player.link_platform(PlatformType.STEAM, command.steam_id)
-                await self.uow.players.save(player)
-            else:
-                # Повторный вход: проверяем, что аккаунт активен
-                player.ensure_can_authenticate()
+
+                try:
+                    async with self.uow.savepoint():
+                        await self.uow.players.save(player)
+                except IntegrityError:
+                    player = await self.uow.players.get_by_platform(
+                        PlatformType.STEAM, command.steam_id,
+                    )
+                    if player is None:
+                        raise
+
+            player.ensure_can_authenticate()
 
             tokens = await self.uow.token_service.issue_pair(player.id)
             await self.uow.commit()

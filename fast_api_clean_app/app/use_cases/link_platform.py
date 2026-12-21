@@ -1,8 +1,11 @@
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
+
 from app.domain.entities.player import Player
 from app.domain.exceptions import (
     PlayerNotFoundError,
+    PlatformAlreadyLinkedError,
     PlatformAlreadyLinkedToAnotherPlayerError,
 )
 from app.domain.repositories.unit_of_work import UnitOfWork
@@ -44,7 +47,18 @@ class LinkPlatformUseCase:
             # Домен сам бросит PlatformAlreadyLinkedError, если у этого игрока платформа уже привязана
             player.link_platform(platform, platform_user_id, metadata=metadata)
 
-            await self.uow.players.save(player)
+            try:
+                async with self.uow.savepoint():
+                    await self.uow.players.save(player)
+            except IntegrityError as exc:
+                winner = await self.uow.players.get_by_platform(
+                    platform, platform_user_id,
+                )
+                if winner is not None and winner.id != player.id:
+                    raise PlatformAlreadyLinkedToAnotherPlayerError(
+                        platform, platform_user_id,
+                    ) from exc
+                raise PlatformAlreadyLinkedError(platform) from exc
+
             await self.uow.commit()
             return player
-        

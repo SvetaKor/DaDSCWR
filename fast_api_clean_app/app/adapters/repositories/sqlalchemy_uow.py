@@ -1,4 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from contextlib import asynccontextmanager
 
 from app.adapters.repositories.sqlalchemy_player_repository import (
     SqlAlchemyPlayerRepository,
@@ -42,3 +43,8 @@ class SqlAlchemyUnitOfWork:
 
     async def rollback(self) -> None:
         await self._session.rollback()
+
+    @asynccontextmanager
+    async def savepoint(self):
+        async with self._session.begin_nested():
+            yield

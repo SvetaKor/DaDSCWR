@@ -66,12 +66,11 @@ class SetPasswordUseCase:
                 password_hash=self.hasher.hash(command.password),
             )
 
-            await self.uow.players.save(player)
-            await self.uow.credentials.save(credential)
-
             try:
-                await self.uow.commit()
+                async with self.uow.savepoint():
+                    await self.uow.players.save(player)
+                    await self.uow.credentials.save(credential)
             except IntegrityError as exc:
-                # Гонка: параллельно кто-то занял email или успел создать credential для этого же игрока
-                await self.uow.rollback()
                 raise EmailAlreadyTakenError(email.value) from exc
+
+            await self.uow.commit()

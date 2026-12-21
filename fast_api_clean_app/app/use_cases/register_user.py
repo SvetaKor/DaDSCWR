@@ -70,18 +70,14 @@ class RegisterUserUseCase:
                 password_hash=password_hash,
             )
 
-            # Сохранение
-            await self.uow.players.save(player)
-            await self.uow.credentials.save(credential)
-
-            # Токены выпускаются после commit, чтобы при ошибке транзакции клиент не получил "висячие" токены.
+            try:
+                async with self.uow.savepoint():
+                    await self.uow.players.save(player)
+                    await self.uow.credentials.save(credential)
+            except IntegrityError as exc:
+                raise EmailAlreadyTakenError(email.value) from exc
 
             tokens = await self.uow.token_service.issue_pair(player.id)
-
-            try:
-                await self.uow.commit()
-            except IntegrityError as exc:
-                await self.uow.rollback()
-                raise EmailAlreadyTakenError(email.value) from exc
+            await self.uow.commit()
 
             return RegisterUserResult(player_id=str(player.id), tokens=tokens)
