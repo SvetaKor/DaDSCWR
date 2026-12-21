@@ -22,6 +22,10 @@ from app.domain.exceptions import (
     InvalidEmailError,
     InvalidPasswordHashError,
     PasswordAlreadySetError,
+    InvalidRefreshTokenError,
+    RefreshTokenRevokedError,
+    RefreshTokenExpiredError,
+    RefreshTokenReuseError,
 )
 from app.infrastructure.database import init_db
 
@@ -59,6 +63,10 @@ _STATUS_BY_ERROR = {
     InvalidCredentialsError: 401,
     PlayerInactiveError: 403,
     PasswordAlreadySetError: 409,
+    InvalidRefreshTokenError: 401,
+    RefreshTokenRevokedError: 401,
+    RefreshTokenExpiredError: 401,
+    RefreshTokenReuseError: 401,
 }
 
 

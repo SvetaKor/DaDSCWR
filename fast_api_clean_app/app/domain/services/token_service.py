@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from app.domain.entities.refresh_token import RefreshToken
+
 
 @dataclass(frozen=True)
 class TokenPair:
@@ -21,4 +23,7 @@ class TokenService(Protocol):
         ...
 
     async def revoke_refresh(self, refresh_token: str) -> None:
+        ...
+
+    async def find_refresh(self, refresh_token: str) -> RefreshToken | None:
         ...

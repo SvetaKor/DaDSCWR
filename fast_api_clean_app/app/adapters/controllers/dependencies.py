@@ -14,6 +14,8 @@ from app.use_cases.set_password import SetPasswordUseCase
 from app.use_cases.game_state import (
     GetGameStateUseCase, UpdateGameStateUseCase, IncrementCounterUseCase,
 )
+from app.use_cases.refresh_tokens import RefreshTokensUseCase
+
 from app.config import settings
 
 _hasher = BcryptPasswordHasher()
@@ -80,3 +82,7 @@ def get_update_game_state_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow))
 
 def get_increment_counter_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
     return IncrementCounterUseCase(uow)
+
+
+def get_refresh_tokens_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
+    return RefreshTokensUseCase(uow)

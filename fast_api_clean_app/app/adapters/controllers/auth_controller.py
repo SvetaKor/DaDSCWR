@@ -1,5 +1,3 @@
-import hashlib
-from datetime import datetime, timezone
 from uuid import UUID
 
 from app.adapters.controllers.schemas import (
@@ -16,6 +14,7 @@ from app.adapters.controllers.dependencies import (
     get_game_state_use_case,
     get_update_game_state_use_case,
     get_increment_counter_use_case,
+    get_refresh_tokens_use_case,
     get_steam_auth_login,
     get_steam_auth_link,
     get_uow,
@@ -40,6 +39,11 @@ from app.use_cases.authenticate_with_password import (
 from app.use_cases.game_state import (
     GetGameStateUseCase, UpdateGameStateUseCase, IncrementCounterUseCase,
 )
+
+from app.use_cases.refresh_tokens import (
+    RefreshTokensCommand, RefreshTokensUseCase,
+)
+
 from app.adapters.controllers.schemas import GameStateRequest
 
 from app.adapters.controllers.schemas import SetPasswordRequest
@@ -238,41 +242,15 @@ async def steam_link_callback(
 @router.post("/refresh")
 async def refresh_tokens(
     body: RefreshRequest,
-    uow: SqlAlchemyUnitOfWork = Depends(get_uow),
+    use_case: RefreshTokensUseCase = Depends(get_refresh_tokens_use_case),
 ):
-    token_hash = hashlib.sha256(body.refresh_token.encode()).hexdigest()
-    async with uow:
-        record = await uow.refresh_tokens.get_by_hash(token_hash)
-
-        if record is None:
-            raise HTTPException(401, "Invalid refresh token")
-
-        # Повторное использование: отзываем всю family
-        if record.used:
-            await uow.refresh_tokens.revoke_family(record.family_id)
-            await uow.commit()
-            raise HTTPException(401, "Refresh token reuse detected — all sessions revoked")
-
-        # Просрочен
-        if record.expires_at < datetime.now(timezone.utc):
-            raise HTTPException(401, "Refresh token expired")
-
-        # Помечаем использованным
-        record.used = True
-        await uow.refresh_tokens.save(record)
-
-        # Выдаём новую пару в той же family
-        tokens = await uow.token_service.issue_pair(
-            record.player_id, family_id=record.family_id
-        )
-        await uow.commit()
-
-        return {
-            "access_token": tokens.access_token,
-            "refresh_token": tokens.refresh_token,
-            "token_type": tokens.token_type,
-            "expires_in": tokens.expires_in,
-        }
+    result = await use_case.execute(RefreshTokensCommand(body.refresh_token))
+    return {
+        "access_token": result.tokens.access_token,
+        "refresh_token": result.tokens.refresh_token,
+        "token_type": result.tokens.token_type,
+        "expires_in": result.tokens.expires_in,
+    }
 
 @router.post("/logout")
 async def logout(

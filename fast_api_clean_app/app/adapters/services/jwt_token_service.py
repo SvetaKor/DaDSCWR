@@ -72,3 +72,6 @@ class JWTTokenService(TokenService):
         record = await self._refresh_tokens.get_by_hash(self._hash(refresh_token))
         if record is not None:
             await self._refresh_tokens.revoke(record.id)
+
+    async def find_refresh(self, refresh_token: str) -> RefreshToken | None:
+        return await self._refresh_tokens.get_by_hash(self._hash(refresh_token))

@@ -124,3 +124,25 @@ class PasswordAlreadySetError(CredentialError):
     """Добавление второго пароля не поддерживается"""
     def __init__(self) -> None:
         super().__init__("Account already has a password set")
+
+
+# ---------- RefreshTockens ----------
+
+class InvalidRefreshTokenError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("Invalid refresh token")
+
+
+class RefreshTokenRevokedError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("Refresh token revoked")
+
+
+class RefreshTokenExpiredError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("Refresh token expired")
+
+
+class RefreshTokenReuseError(DomainError):
+    def __init__(self) -> None:
+        super().__init__("Refresh token reuse detected - all sessions revoked")
