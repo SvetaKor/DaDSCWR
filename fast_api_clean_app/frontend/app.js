@@ -261,7 +261,11 @@ async function doClick() {
         } else {
             const err = await res.json().catch(() => ({}));
             console.error("click failed:", res.status, err);
+            alert(err.detail || `Не удалось сохранить клик (${res.status})`);
         }
+    } catch (e) {
+        console.error("click error:", e);
+        alert("Сетевая ошибка при сохранении клика");
     } finally {
         btn.disabled = false;
     }

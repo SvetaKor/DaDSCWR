@@ -2,6 +2,8 @@ from uuid import UUID
 
 from typing import Any
 
+from datetime import datetime, timezone
+
 from sqlalchemy import select, exists
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -92,12 +94,35 @@ class SqlAlchemyPlayerRepository(PlayerRepository):
             await self._session.delete(model)
             await self._session.flush()
 
+    async def update_game_state(
+        self,
+        player_id: UUID,
+        data: dict[str, Any],
+        expected_version: int,
+    ) -> tuple[dict[str, Any], int] | None:
+        stmt = (
+            update(PlayerModel)
+            .where(
+                PlayerModel.id == player_id,
+                PlayerModel.game_state_version == expected_version,
+            )
+            .values(
+                game_state=data,
+                game_state_version=PlayerModel.game_state_version + 1,
+                updated_at=datetime.now(timezone.utc),
+            )
+            .returning(PlayerModel.game_state, PlayerModel.game_state_version)
+        )
+        result = await self._session.execute(stmt)
+        row = result.first()
+        if row is None:
+            return None
+        return dict(row[0]), row[1]
+
+
     async def increment_counter(
         self, player_id: UUID, key: str, delta: int
-    ) -> dict[str, Any] | None:
-        """
-        Атомарный инкремент счётчика в game_state средствами PostgreSQL
-        """
+    ) -> tuple[dict[str, Any], int] | None:
         current = func.coalesce(
             cast(PlayerModel.game_state.op("->>")(key), BigInteger), 0
         )
@@ -107,15 +132,17 @@ class SqlAlchemyPlayerRepository(PlayerRepository):
             func.to_jsonb(current + delta),
             True,
         )
-
         stmt = (
             update(PlayerModel)
             .where(PlayerModel.id == player_id)
-            .values(game_state=new_state)
-            .returning(PlayerModel.game_state)
+            .values(
+                game_state=new_state,
+                game_state_version=PlayerModel.game_state_version + 1,
+            )
+            .returning(PlayerModel.game_state, PlayerModel.game_state_version)
         )
         result = await self._session.execute(stmt)
         row = result.first()
         if row is None:
             return None
-        return dict(row[0]) if row[0] is not None else None
+        return dict(row[0]), row[1]

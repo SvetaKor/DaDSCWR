@@ -26,6 +26,7 @@ from app.domain.exceptions import (
     RefreshTokenRevokedError,
     RefreshTokenExpiredError,
     RefreshTokenReuseError,
+    GameStateVersionConflictError,
 )
 from app.infrastructure.database import init_db
 
@@ -67,6 +68,7 @@ _STATUS_BY_ERROR = {
     RefreshTokenRevokedError: 401,
     RefreshTokenExpiredError: 401,
     RefreshTokenReuseError: 401,
+    GameStateVersionConflictError: 409,
 }
 
 

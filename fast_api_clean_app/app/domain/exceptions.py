@@ -49,6 +49,7 @@ class PlayerInactiveError(PlayerError):
         self.player_id = player_id
         super().__init__(f"Player '{player_id}' is not active")
 
+
 # ---------- PlatformLink ----------
 
 class PlatformLinkError(DomainError):
@@ -146,3 +147,13 @@ class RefreshTokenExpiredError(DomainError):
 class RefreshTokenReuseError(DomainError):
     def __init__(self) -> None:
         super().__init__("Refresh token reuse detected - all sessions revoked")
+
+
+# ---------- GameState ----------
+
+class GameStateVersionConflictError(DomainError):
+    def __init__(self, expected_version: int, current_version: int) -> None:
+        super().__init__(
+            f"Game state version conflict: expected {expected_version}, "
+            f"current {current_version}. Reload and retry."
+        )

@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     String, DateTime, ForeignKey, UniqueConstraint,
-    JSON, Index,
+    JSON, Index, Integer,
 )
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -27,6 +27,9 @@ class PlayerModel(Base):
 
     game_state: Mapped[dict] = mapped_column(
         JSONB, nullable=False, default=dict, server_default="{}",
+    )
+    game_state_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1",
     )
     
     platform_links: Mapped[list["PlatformLinkModel"]] = relationship(

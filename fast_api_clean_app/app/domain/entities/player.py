@@ -30,6 +30,7 @@ class Player:
     platform_links: list[PlatformLink] = field(default_factory=list)
 
     game_state: dict[str, Any] = field(default_factory=dict)
+    game_state_version: int = 1
 
     @classmethod
     def create(cls, display_name: str, email: str | None = None) -> "Player":
@@ -77,10 +78,3 @@ class Player:
 
     def has_platform(self, platform: PlatformType) -> bool:
         return any(link.platform == platform for link in self.platform_links)
-
-
-    def update_game_state(self, new_state: dict[str, Any]) -> None:
-        if not isinstance(new_state, dict):
-            raise ValueError("game_state must be a dict")
-        self.game_state = dict(new_state)
-        self.updated_at = datetime.now(timezone.utc)

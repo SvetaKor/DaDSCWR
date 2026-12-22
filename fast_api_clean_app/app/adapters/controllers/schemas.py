@@ -19,6 +19,11 @@ class RefreshRequest(BaseModel):
 
 class GameStateRequest(BaseModel):
     data: dict[str, Any] = Field(..., description="Произвольный JSON - состояние игры")
+    version: int = Field(
+        ...,
+        ge=1,
+        description="Версия состояния, полученная из GET /me/game-state",
+    )
 
 
 class SetPasswordRequest(BaseModel):

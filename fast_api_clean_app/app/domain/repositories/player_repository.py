@@ -61,11 +61,26 @@ class PlayerRepository(Protocol):
         """
         ...
 
-    async def increment_counter(
-        self, player_id: UUID, key: str, delta: int
-    ) -> dict[str, Any] | None:
+    async def update_game_state(
+        self,
+        player_id: UUID,
+        data: dict[str, Any],
+        expected_version: int,
+    ) -> tuple[dict[str, Any], int] | None:
         """
-        Атомарно увеличивает числовой счётчик key в game_state на delta.
-        Возвращает обновлённое game_state или None, если игрок не найден
+        Оптимистичная замена game_state.
+
+        Увеличивает версию. Возвращает (новое_состояние, новая_версия) или None, 
+        если игрок не найден либо версия устарела
         """
         ...
+
+    async def increment_counter(
+        self, player_id: UUID, key: str, delta: int
+    ) -> tuple[dict[str, Any], int] | None:
+        """
+        Атомарно увеличивает счётчик и версию game_state.
+        Возвращает (новое_состояние, новая_версия) или None, если игрок не найден
+        """
+        ...
+    

@@ -437,7 +437,8 @@ async def get_game_state(
     use_case: GetGameStateUseCase = Depends(get_game_state_use_case),
 ):
     result = await use_case.execute(player.id)
-    return {"data": result.data}
+    return {"data": result.data, "version": result.version}
+
 
 MAX_GAME_STATE_BYTES = 65_536
 
@@ -453,8 +454,8 @@ async def update_game_state(
         raise HTTPException(
             413, f"Game state too large (max {MAX_GAME_STATE_BYTES} bytes)"
         )
-    result = await use_case.execute(player.id, body.data)
-    return {"data": result.data}
+    result = await use_case.execute(player.id, body.data, body.version)
+    return {"data": result.data, "version": result.version}
 
 
 @router.post("/me/game-state/counters/{key}/increment")
@@ -464,7 +465,7 @@ async def increment_counter(
     use_case: IncrementCounterUseCase = Depends(get_increment_counter_use_case),
 ):
     result = await use_case.execute(player.id, key, 1)
-    return {"data": result.data}
+    return {"data": result.data, "version": result.version}
 
 
 # --- Удаление аккаунта ---
