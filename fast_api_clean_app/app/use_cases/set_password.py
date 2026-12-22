@@ -50,9 +50,8 @@ class SetPasswordUseCase:
             existing_cred = await self.uow.credentials.get_by_player_and_type(
                 player.id, CredentialType.PASSWORD,
             )
-            if player.email is not None or existing_cred is not None:
+            if existing_cred is not None:
                 raise PasswordAlreadySetError()
-
             if await self.uow.players.get_by_email(email.value) is not None:
                 raise EmailAlreadyTakenError(email.value)
 

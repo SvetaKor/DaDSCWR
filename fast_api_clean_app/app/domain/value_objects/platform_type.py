@@ -8,6 +8,7 @@ class PlatformType(str, Enum):
     """
 
     STEAM = "steam"
+    YANDEX = "yandex"
     
 
     @classmethod

@@ -1,5 +1,6 @@
 from fastapi import Depends
 from fastapi_steam import SteamAuth
+from fastapi_sso.sso.yandex import YandexSSO
 
 from app.adapters.repositories.sqlalchemy_uow import SqlAlchemyUnitOfWork
 from app.adapters.services.bcrypt_password_hasher import BcryptPasswordHasher
@@ -16,6 +17,7 @@ from app.use_cases.game_state import (
 )
 from app.use_cases.refresh_tokens import RefreshTokensUseCase
 from app.use_cases.logout import LogoutUseCase
+from app.use_cases.login_with_yandex import LoginWithYandexUseCase
 
 from app.config import settings
 
@@ -44,6 +46,29 @@ def get_steam_auth_login() -> SteamAuth:
 
 def get_steam_auth_link() -> SteamAuth:
     return _steam_auth_link
+
+# --- Yandex ---
+_yandex_sso = YandexSSO(
+    client_id=settings.yandex_client_id,
+    client_secret=settings.yandex_client_secret,
+    redirect_uri=settings.yandex_redirect_uri,
+    allow_insecure_http=True,
+    scope=["login:email", "login:info"],
+)
+
+_yandex_sso_link = YandexSSO(
+    client_id=settings.yandex_client_id,
+    client_secret=settings.yandex_client_secret,
+    redirect_uri=settings.yandex_link_redirect_uri,
+    allow_insecure_http=True,
+    scope=["login:email", "login:info"],
+)
+
+def get_yandex_sso() -> YandexSSO:
+    return _yandex_sso
+
+def get_yandex_sso_link() -> YandexSSO:
+    return _yandex_sso_link
 
 
 # --- Use cases ---
@@ -91,3 +116,7 @@ def get_refresh_tokens_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
 
 def get_logout_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
     return LogoutUseCase(uow)
+
+
+def get_login_with_yandex_use_case(uow: SqlAlchemyUnitOfWork = Depends(get_uow)):
+    return LoginWithYandexUseCase(uow)

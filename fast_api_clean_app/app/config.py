@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     steam_return_url: str = "http://localhost:8000/auth/steam/callback"
     steam_api_key: str = ""
 
+    # Yandex
+    yandex_client_id: str = ""
+    yandex_client_secret: str = ""
+    yandex_redirect_uri: str = "http://localhost:8000/auth/yandex/callback"
+    yandex_link_redirect_uri: str = "http://localhost:8000/auth/yandex/link/callback"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # Frontend

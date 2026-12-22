@@ -94,6 +94,12 @@ button.ghost:hover { background: #f9fafb; }
 }
 .steam-btn:hover { background: #2a3f5f; }
 
+.yandex-btn {
+    background: #fc3f1d;
+    margin-top: 10px;
+}
+.yandex-btn:hover { background: #d9381a; }
+
 .info-grid {
     display: grid;
     grid-template-columns: max-content 1fr;

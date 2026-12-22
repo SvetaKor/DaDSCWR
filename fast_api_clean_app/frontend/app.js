@@ -267,6 +267,12 @@ async function doClick() {
     }
 }
 
+function escapeHtml(s) {
+    const div = document.createElement("div");
+    div.textContent = s;
+    return div.innerHTML;
+}
+
 // --- Steam ---
 async function linkSteam() {
     const res = await api("/auth/steam/link");
@@ -276,35 +282,6 @@ async function linkSteam() {
     }
     const data = await res.json();
     window.location.href = data.redirect_url;
-}
-
-function escapeHtml(s) {
-    const div = document.createElement("div");
-    div.textContent = s;
-    return div.innerHTML;
-}
-
-// --- Steam callback handling ---
-function handleRedirectFragment() {
-    const hash = window.location.hash.substring(1);
-    if (!hash) return;
-    const params = new URLSearchParams(hash);
-    const access = params.get("access_token");
-    const refresh = params.get("refresh_token");
-    const linked = params.get("steam_linked");
-    const linkError = params.get("steam_link_error");
-
-    if (access && refresh) {
-        setTokens(access, refresh);
-        history.replaceState(null, "", "/");
-        showDashboard();
-    } else if (linked) {
-        history.replaceState(null, "", "/");
-        showDashboard();
-    } else if (linkError) {
-        history.replaceState(null, "", "/");
-        showSteamLinkError(linkError);
-    }
 }
 
 const STEAM_LINK_ERRORS = {
@@ -320,6 +297,75 @@ const STEAM_LINK_ERRORS = {
 function showSteamLinkError(code) {
     const msg = STEAM_LINK_ERRORS[code] || "Не удалось привязать Steam.";
     alert(msg);
+}
+
+// --- Yandex ---
+function yandexLogin() {
+    window.location.href = "/auth/yandex/login";
+}
+
+const YANDEX_LOGIN_ERRORS = {
+    yandex_auth_failed: "Не удалось подтвердить вход через Яндекс.",
+    yandex_no_user: "Яндекс не вернул данные пользователя.",
+    player_inactive: "Аккаунт заблокирован или удалён.",
+};
+
+// --- Yandex link ---
+async function linkYandex() {
+    // Регистрируем намерение с Bearer-токеном
+    const res = await api("/auth/yandex/link/prepare", { method: "POST" });
+    if (!res.ok) {
+        alert("Не удалось инициировать привязку");
+        return;
+    }
+    window.location.href = "/auth/yandex/link";
+}
+
+const YANDEX_LINK_ERRORS = {
+    already_linked: "Этот Яндекс-аккаунт уже привязан к вашему профилю.",
+    linked_to_another: "Этот Яндекс-аккаунт привязан к другому игроку.",
+    player_not_found: "Аккаунт не найден. Войдите заново.",
+    state_lost: "Сессия привязки истекла. Попробуйте ещё раз.",
+    invalid_state: "Некорректный запрос привязки.",
+    yandex_auth_failed: "Не удалось подтвердить вход через Яндекс.",
+    yandex_no_user: "Яндекс не вернул данные пользователя.",
+};
+
+function showYandexLinkError(code) {
+    alert(YANDEX_LINK_ERRORS[code] || "Не удалось привязать Яндекс.");
+}
+
+// --- Callbacks handling ---
+function handleRedirectFragment() {
+    const hash = window.location.hash.substring(1);
+    if (!hash) return;
+    const params = new URLSearchParams(hash);
+    const access = params.get("access_token");
+    const refresh = params.get("refresh_token");
+    const linked = params.get("steam_linked");
+    const linkError = params.get("steam_link_error");
+    const yandexLinked = params.get("yandex_linked");
+    const yandexLinkError = params.get("yandex_link_error");
+    const yandexLoginError = params.get("yandex_login_error");
+
+    if (access && refresh) {
+        setTokens(access, refresh);
+        history.replaceState(null, "", "/");
+        showDashboard();
+    } else if (linked || yandexLinked) {
+        history.replaceState(null, "", "/");
+        showDashboard();
+    } else if (linkError) {
+        history.replaceState(null, "", "/");
+        showSteamLinkError(linkError);
+    } else if (yandexLinkError) {
+        history.replaceState(null, "", "/");
+        showYandexLinkError(yandexLinkError);
+    } else if (yandexLoginError) {
+        history.replaceState(null, "", "/");
+        showAuth();
+        showError(YANDEX_LOGIN_ERRORS[yandexLoginError] || "Не удалось войти через Яндекс.");
+    }
 }
 
 // --- Bootstrap ---

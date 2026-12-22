@@ -17,3 +17,6 @@ itsdangerous>=2.2,<3.0
 
 # --- Steam ---
 fastapi-steam[fastapi]>=0.1.0
+
+# --- Yandex SSO ---
+fastapi-sso>=0.16.0

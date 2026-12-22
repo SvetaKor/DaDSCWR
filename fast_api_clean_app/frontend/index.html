@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Game Account Manager</title>
+	<link rel="icon" type="image/png" href="/static/icon.png"> <!-- Фавиконка -->
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -29,6 +30,7 @@
     <div class="card">
         <h2>Или</h2>
         <button class="steam-btn" onclick="steamLogin()">Войти через Steam</button>
+        <button class="yandex-btn" onclick="yandexLogin()">Войти через Яндекс</button>
     </div>
 
     <p id="auth-error" class="error hidden"></p>
@@ -49,6 +51,7 @@
         <h2>Привязанные платформы</h2>
         <div id="platforms-list"></div>
         <button class="steam-btn" onclick="linkSteam()">Привязать Steam</button>
+        <button class="yandex-btn" onclick="linkYandex()">Привязать Яндекс</button>
         <p class="hint">
             Прогресс ниже привязан к вашему аккаунту, а не к способу входа.
         </p>
