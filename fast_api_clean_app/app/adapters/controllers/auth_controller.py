@@ -57,8 +57,13 @@ from app.domain.entities.player import Player
 from app.domain.value_objects.platform_type import PlatformType
 
 from app.domain.exceptions import (
-    EmailAlreadyTakenError, InvalidCredentialsError,
-    PlayerInactiveError, WeakPasswordError,
+    EmailAlreadyTakenError, 
+    InvalidCredentialsError,
+    PlayerInactiveError, 
+    WeakPasswordError,
+    PlatformAlreadyLinkedError,
+    PlatformAlreadyLinkedToAnotherPlayerError,
+    PlayerNotFoundError,
 )
 
 from app.config import settings
@@ -187,15 +192,29 @@ async def steam_callback(
     steam: SteamAuth = Depends(get_steam_auth_login),
     use_case: LoginWithSteamUseCase = Depends(get_login_with_steam_use_case),
 ):
-    state = request.session.get("steam_state")
+    # State одноразовый
+    state = request.session.pop("steam_state", None)
+
+    def _fail(code: str) -> RedirectResponse:
+        return RedirectResponse(
+            f"{settings.frontend_url}/#steam_login_error={code}"
+        )
+
     if not state:
-        raise HTTPException(400, "Missing state")
+        return _fail("state_lost")
 
-    user: SteamUser = await steam.authenticate(request, state=state)
+    try:
+        user: SteamUser = await steam.authenticate(request, state=state)
+    except HTTPException:
+        return _fail("steam_auth_failed")
 
-    result = await use_case.execute(
-        LoginWithSteamCommand(steam_id=user.steam_id)
-    )
+    try:
+        result = await use_case.execute(
+            LoginWithSteamCommand(steam_id=user.steam_id)
+        )
+    except PlayerInactiveError:
+        return _fail("player_inactive")
+
     redirect = (
         f"{settings.frontend_url}/"
         f"#access_token={result.tokens.access_token}"
@@ -229,16 +248,33 @@ async def steam_link_callback(
 ):
     state = request.session.get("steam_link_state")
     player_id_str = request.session.get("steam_link_player_id")
+
+    def _fail(code: str) -> RedirectResponse:
+        return RedirectResponse(
+            f"{settings.frontend_url}/#steam_link_error={code}"
+        )
+
     if not state or not player_id_str:
-        raise HTTPException(400, "Missing link state")
+        return _fail("state_lost")
 
     try:
         player_id = UUID(player_id_str)
     except ValueError:
-        raise HTTPException(400, "Invalid player id in state")
+        return _fail("invalid_state")
 
-    user: SteamUser = await steam.authenticate(request, state=state)
-    await use_case.execute(player_id, PlatformType.STEAM, user.steam_id)
+    try:
+        user: SteamUser = await steam.authenticate(request, state=state)
+    except HTTPException:
+        return _fail("steam_auth_failed")
+
+    try:
+        await use_case.execute(player_id, PlatformType.STEAM, user.steam_id)
+    except PlatformAlreadyLinkedError:
+        return _fail("already_linked")
+    except PlatformAlreadyLinkedToAnotherPlayerError:
+        return _fail("linked_to_another")
+    except PlayerNotFoundError:
+        return _fail("player_not_found")
 
     return RedirectResponse(f"{settings.frontend_url}/#steam_linked=true")
 

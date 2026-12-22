@@ -84,12 +84,3 @@ class Player:
             raise ValueError("game_state must be a dict")
         self.game_state = dict(new_state)
         self.updated_at = datetime.now(timezone.utc)
-
-    def increment_counter(self, key: str, delta: int = 1) -> None:
-        if delta <= 0:
-            raise ValueError("delta must be positive")
-        current = self.game_state.get(key, 0)
-        if not isinstance(current, int):
-            raise ValueError(f"counter '{key}' is not an int")
-        self.game_state[key] = current + delta
-        self.updated_at = datetime.now(timezone.utc)

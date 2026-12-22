@@ -292,15 +292,34 @@ function handleRedirectFragment() {
     const access = params.get("access_token");
     const refresh = params.get("refresh_token");
     const linked = params.get("steam_linked");
+    const linkError = params.get("steam_link_error");
 
     if (access && refresh) {
         setTokens(access, refresh);
-        history.replaceState(null, "", "/"); // чистим URL от токенов
+        history.replaceState(null, "", "/");
         showDashboard();
     } else if (linked) {
         history.replaceState(null, "", "/");
         showDashboard();
+    } else if (linkError) {
+        history.replaceState(null, "", "/");
+        showSteamLinkError(linkError);
     }
+}
+
+const STEAM_LINK_ERRORS = {
+    already_linked: "Этот Steam-аккаунт уже привязан к вашему профилю.",
+    linked_to_another: "Этот Steam-аккаунт привязан к другому игроку. " +
+        "Отвяжите его там или войдите в нужный аккаунт.",
+    player_not_found: "Аккаунт не найден. Войдите заново.",
+    state_lost: "Сессия привязки истекла. Попробуйте ещё раз.",
+    invalid_state: "Некорректный запрос привязки.",
+    steam_auth_failed: "Не удалось подтвердить вход через Steam.",
+};
+
+function showSteamLinkError(code) {
+    const msg = STEAM_LINK_ERRORS[code] || "Не удалось привязать Steam.";
+    alert(msg);
 }
 
 // --- Bootstrap ---
